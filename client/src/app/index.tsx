@@ -8,38 +8,17 @@
 
 import { useState } from "react";
 import {
-    Alert,
-    Platform,
     Text,
     TextInput,
     TouchableOpacity,
     View
 } from "react-native";
 import { globalStyles } from '@/styles/global';
-import { router } from "expo-router";
-
-export function showAlert(message: string) {
-    if (Platform.OS === 'web') {
-        window.alert(message);
-    } else {
-        Alert.alert(message);
-    }
-}
+import { handleLogin } from "@/services/ClientOrchestrator";
 
 const Login = () => {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
-
-    const handleLogin = () => {
-
-        // some logic to check validity
-
-        showAlert(username + " ist mit Passwort \"" + password + "\" erfolgreich eingeloggt");
-        router.replace({
-            pathname: "/home",
-            params: { username: username },
-        })
-    }
 
     return (
         <View style={globalStyles.container}>
@@ -58,7 +37,10 @@ const Login = () => {
                 onChangeText={setPassword}
                 secureTextEntry={true}  //zeigt nur Punkte bei der Eingabe an
             />
-            <TouchableOpacity style={globalStyles.button} onPress={handleLogin}>
+            <TouchableOpacity
+                style={globalStyles.button}
+                onPress={() => {handleLogin(username, password)}}
+            >
                 <Text style={globalStyles.buttonText}>Einloggen</Text>
             </TouchableOpacity>
         </View>
