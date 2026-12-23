@@ -4,11 +4,15 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
 ## Get started
 
-1. Install dependencies
+1. **Wenn ihr das Projekt aus GitHub geklont habt:** (Dependencies installieren)
 
    ```bash
-   npm install
+   cd client
+   npm ci # berücksichtigt das bereits vorhandene package.json und package-lock.json
    ```
+   Damit erstellt ihr euch lokal den ``/client/node_modules`` Ordner aus den Dateien ``/client/package.json`` und ``/client/package-lock.json``.
+
+   Nach jeder Änderung in einer der beiden Dateien muss der Command bei jedem, der aktiv am Client arbeitet, lokal neu ausgeführt werden um langfristig Versionskonflikte zu vermeiden.
 
 2. Start the app
 
