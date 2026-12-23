@@ -40,8 +40,10 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# other local files
 example
 .vscode/
+.gitignore
 
 # generated native folders
 /ios
