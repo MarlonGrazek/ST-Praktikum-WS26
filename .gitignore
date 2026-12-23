@@ -44,6 +44,7 @@ yarn-error.*
 example
 .vscode/
 .gitignore
+!/.gitignore
 
 # generated native folders
 /ios
