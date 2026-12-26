@@ -5,7 +5,8 @@
 import { router } from "expo-router"
 import { Alert, Platform } from "react-native";
 import { postLogin } from "./WebRequests";
-import { LoginResponse } from "./types";
+import { LoginResponse, WebErrorMessage } from "./types";
+import { debugLoginResponse, debugWebErrorMessage } from "./debugValues";
 
 
 ////////////////////////////////////////////////////////////
@@ -23,35 +24,41 @@ export function showAlert(message: string) {
 }
 
 export const handleLogin = async (username: string, password: string) => {
-
-    // some logic to check validity
-
-    let returnedFromLogin: LoginResponse = {
-        accessToken: "accessToken",
-        refreshToken: "refreshToken",
-        account: {
-            accountID: "accountID",
-            username: username,
-            klarname: "klarname",
-            accountTyp: "SCHUELER"
-        }
-    };
-    if (!DEBUG) {
-        try {
-            returnedFromLogin = JSON.parse(await postLogin(username, password, "deviceID"));
-        } catch(error) {
-            // TODO: add some logic
-        }
+    let response: LoginResponse | WebErrorMessage;
+    if (DEBUG) {
+        response = debugWebErrorMessage();
+    } else {
+        response = await postLogin(username, password, "deviceId");
     }
 
-    // save received tokens with Expo SecureStore
+    if ("accessToken" in response) {
+        // case: response is successful LoginResponse
+        // weird type guard,
+        // see https://www.xjavascript.com/blog/typescript-check-type-of-variable/
 
-    showAlert("out from Login: " + JSON.stringify(returnedFromLogin));
-    showAlert(username + " ist mit Passwort \"" + password + "\" erfolgreich eingeloggt");
-    router.replace({
-        pathname: "/home",
-        params: { username: username },
-    })
+        //////////////////////////////
+        // TODO: store tokens
+        //////////////////////////////
+
+        //////////////////////////////
+        // TODO: store Account into Context or similar
+        //////////////////////////////
+
+        showAlert("out from Login: " + JSON.stringify(response));
+        showAlert(username + " ist mit Passwort \"" + password + "\" erfolgreich eingeloggt");
+        router.replace({
+            pathname: "/home",
+            params: { username: username },
+        })
+    } else {
+        // case: response is unsuccessful WebErrorMessage
+
+        //////////////////////////////
+        // TODO: better display of error in UI
+        //////////////////////////////
+
+        showAlert("Error " + response.status + ": " + response.message);
+    }
 }
 
 export const handleLogout = () => {

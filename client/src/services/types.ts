@@ -16,3 +16,9 @@ export type LoginResponse = {
     refreshToken: string,
     account: Account,
 }
+
+export type WebErrorMessage = {
+    status: number,
+    message: string,
+    details: any // Was kommt hier hin?
+}
