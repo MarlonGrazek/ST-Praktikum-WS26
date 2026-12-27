@@ -13,7 +13,7 @@ import { getAccessToken, saveAccessToken, wipeLocalKeys } from "./TokenStorage";
 
 ////////////////////////////////////////////////////////////
 // if this is true, no web requests will be sent
-const DO_WEB_REQUESTS: boolean = true;
+const BLOCK_WEB_REQUESTS: boolean = true;
 ////////////////////////////////////////////////////////////
 
 const DEBUG: boolean = true;
@@ -29,7 +29,7 @@ export function showAlert(message: string) {
 
 export const handleLogin = async (username: string, password: string) => {
     let response: LoginResponse | WebErrorMessage;
-    if (DO_WEB_REQUESTS) {
+    if (BLOCK_WEB_REQUESTS) {
         response = debugLoginResponse();
     } else {
         response = await postLogin(username, password, "deviceId");
