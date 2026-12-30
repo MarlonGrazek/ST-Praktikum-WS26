@@ -25,11 +25,11 @@ const BLOCK_WEB_REQUESTS: boolean = true;
 const DEBUG: boolean = true;
 
 
-export function showAlert(message: string) {
+export function showAlert(title: string, message: string) {
     if (Platform.OS === 'web') {
-        window.alert(message);
+        window.alert(`${title}: ${message}`);
     } else {
-        Alert.alert(message);
+        Alert.alert(title, message);
     }
 }
 
@@ -67,13 +67,16 @@ export const handleLogin = async (username: string, password: string) => {
         if (DEBUG) {
             // Seems to not show more than 3 alerts.
             // If more are called, the oldest one is discarded.
-            showAlert("refreshToken: \"" + await getRefreshToken() + "\"");
-            showAlert("accessToken: \"" + await getAccessToken() + "\"")
-            // showAlert("out from Login: " + JSON.stringify(response));
+            
+            // showAlert("refreshToken", await getRefreshToken());
+            // showAlert("accessToken", await getAccessToken())
+            showAlert("out from Login", JSON.stringify(response));
             showAlert(
-                username + " ist mit Passwort \"" + password + "\" erfolgreich eingeloggt"
+                "Erfolgreicher Login",
+                username + " ist mit Passwort \"" + password + "\" eingeloggt"
             );
         }
+
         router.replace({
             pathname: "/home",
             params: { username: username },
@@ -89,11 +92,10 @@ function failLogin(response: WebErrorMessage): void {
     // TODO: better display of error in UI
     //////////////////////////////
 
-    showAlert("Error " + response.status + ": " + response.message);
+    showAlert("Error " + response.status, response.message);
 }
 
 export const handleLogout = () => {
-    // showAlert("Erfolgreich ausgeloggt!");
     wipeLocalKeys();
     router.replace("/");
 }
