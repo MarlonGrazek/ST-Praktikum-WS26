@@ -33,6 +33,9 @@ export function showAlert(title: string, message: string) {
     }
 }
 
+/**
+ * This function is only to be called from the Login Screen and no other screen.
+ */
 export const handleLogin = async (username: string, password: string) => {
     let response: LoginResponse | WebErrorMessage;
     if (BLOCK_WEB_REQUESTS) {
@@ -87,7 +90,12 @@ export const handleLogin = async (username: string, password: string) => {
     }
 }
 
+/**
+ * This function is only to be called from the Login Screen and no other screen.
+ */
 function failLogin(response: WebErrorMessage): void {
+    wipeLocalKeys();
+
     //////////////////////////////
     // TODO: better display of error in UI
     //////////////////////////////

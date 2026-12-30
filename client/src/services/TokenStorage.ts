@@ -73,8 +73,17 @@ async function deleteToken(tokenKey: string): Promise<void> {
 }
 
 export async function wipeLocalKeys(): Promise<void> {
-    // currently no error handling
+    // currently no good error handling
     // ok for now until the CryptoSDK methods are used
-    deleteToken(accessTokenKeyName);
-    deleteToken(refreshTokenKeyName);
+    const savedTokenKeys: string[] = [accessTokenKeyName, refreshTokenKeyName];
+    for (let tokenKey in savedTokenKeys) {
+        try {
+            deleteToken(tokenKey);
+        } catch (error) {
+            // this is deliberately empty
+            // In case some key storage throws an error during Login, all other keys have to
+            // be wiped. When trying to delete a key that could not be saved (yet),
+            // the code reaches this block. There is nothing to do here (I think)
+        }
+    }
 }
