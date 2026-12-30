@@ -8,7 +8,13 @@ import { Alert, Platform } from "react-native";
 import { postLogin } from "./WebRequests";
 import { LoginResponse, WebErrorMessage } from "./types";
 import { debugLoginResponse, debugWebErrorMessage } from "./debugValues";
-import { getAccessToken, saveAccessToken, wipeLocalKeys } from "./TokenStorage";
+import {
+    getAccessToken,
+    getRefreshToken,
+    saveAccessToken,
+    saveRefreshToken,
+    wipeLocalKeys,
+} from "./TokenStorage";
 
 
 ////////////////////////////////////////////////////////////
@@ -41,11 +47,13 @@ export const handleLogin = async (username: string, password: string) => {
         // see https://www.xjavascript.com/blog/typescript-check-type-of-variable/
 
         try {
+            // save relevant tokens
             await saveAccessToken(response.accessToken);
+            await saveRefreshToken(response.refreshToken);
         } catch (error) {
             const failedTokenSave: WebErrorMessage = {
                 status: 999,
-                message: "The accessToken could not be stored.",
+                message: "The security tokens could not be stored.",
                 details: null
             }
             failLogin(failedTokenSave);
@@ -57,8 +65,11 @@ export const handleLogin = async (username: string, password: string) => {
         //////////////////////////////
 
         if (DEBUG) {
+            // Seems to not show more than 3 alerts.
+            // If more are called, the oldest one is discarded.
+            showAlert("refreshToken: \"" + await getRefreshToken() + "\"");
             showAlert("accessToken: \"" + await getAccessToken() + "\"")
-            showAlert("out from Login: " + JSON.stringify(response));
+            // showAlert("out from Login: " + JSON.stringify(response));
             showAlert(
                 username + " ist mit Passwort \"" + password + "\" erfolgreich eingeloggt"
             );

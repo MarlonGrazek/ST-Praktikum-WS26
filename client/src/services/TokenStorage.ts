@@ -7,44 +7,74 @@
 import * as SecureStore from "expo-secure-store";
 
 const accessTokenKeyName = "accessToken";
+const refreshTokenKeyName = "refreshToken";
 const defaultSecureStoreOptions = {
     requireAuthentication: false,
 };
 
-export async function saveAccessToken(accessToken: string): Promise<void> {
+//////////
+// save tokens
+//////////
+
+async function saveToken(tokenKey: string, token: string): Promise<void> {
     try {
         await SecureStore.setItemAsync(
-            accessTokenKeyName, accessToken, defaultSecureStoreOptions
+            tokenKey, token, defaultSecureStoreOptions
         );
     } catch (error) {
-        throw new Error("The accessToken could not be stored.")
+        throw new Error(`The ${tokenKey} could not be stored.`)
+    }
+}
+
+export async function saveAccessToken(accessToken: string): Promise<void> {
+    return await saveToken(accessTokenKeyName, accessToken);
+}
+
+export async function saveRefreshToken(refreshToken: string): Promise<void> {
+    return await saveToken(refreshTokenKeyName, refreshToken);
+}
+
+//////////
+// retrieve tokens
+//////////
+
+async function getToken(tokenKey: string): Promise<string> {
+    try {
+        const result: string|null =
+            await SecureStore.getItemAsync(tokenKey, defaultSecureStoreOptions);
+        if (typeof result === "string") {
+            return result;
+        } else {
+            throw new Error(`There is no ${tokenKey} stored.`);
+        }
+    } catch (error) {
+        throw new Error(`The ${tokenKey} could not be retrieved.`);
     }
 }
 
 export async function getAccessToken(): Promise<string> {
-    try {
-        const result: string|null =
-        await SecureStore.getItemAsync(accessTokenKeyName, defaultSecureStoreOptions);
-        if (typeof result === "string") {
-            return result;
-        } else {
-            throw new Error("There is no accessToken stored.");
-        }
-    } catch (error) {
-        throw new Error("The accessToken could not be retrieved.")
-    }
+    return await getToken(accessTokenKeyName);
 }
 
-async function deleteAccessToken(): Promise<void> {
+export async function getRefreshToken(): Promise<string> {
+    return await getToken(refreshTokenKeyName);
+}
+
+//////////
+// delete tokens
+//////////
+
+async function deleteToken(tokenKey: string): Promise<void> {
     try {
-        await SecureStore.deleteItemAsync(accessTokenKeyName, defaultSecureStoreOptions);
+        await SecureStore.deleteItemAsync(tokenKey, defaultSecureStoreOptions);
     } catch (error) {
-        throw new Error("The accessToken could not be deleted.")
+        throw new Error(`The ${tokenKey} could not be deleted.`)
     }
 }
 
 export async function wipeLocalKeys(): Promise<void> {
     // currently no error handling
     // ok for now until the CryptoSDK methods are used
-    deleteAccessToken();
+    deleteToken(accessTokenKeyName);
+    deleteToken(refreshTokenKeyName);
 }
