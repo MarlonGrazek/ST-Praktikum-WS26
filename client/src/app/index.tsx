@@ -1,9 +1,13 @@
 /*
     Login Page
-    There is currently no authentication -> connection to server missing
+    Authentication is either via dummy values or request to a test server
+    (see ClientOrchestrator.BLOCK_WEB_REQUESTS and debugValues)
 
     The needed data for further screens (at the moment username) is passed via URL-parameters.
-    Something like Contexts would be good for the future.
+    Storage of the security tokens is called by ClientOrchestrator and handled by
+    TokenStorage.
+    When it is clear what further data needs to be stored, it will be done in
+    ClientOrchestrator.handleLogin(). The URL-parameters can also be removed then.
 */
 
 import { useState } from "react";

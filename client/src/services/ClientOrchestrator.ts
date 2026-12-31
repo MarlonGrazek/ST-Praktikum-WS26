@@ -9,8 +9,6 @@ import { postLogin } from "./WebRequests";
 import { LoginResponse, WebErrorMessage } from "./types";
 import { debugLoginResponse, debugWebErrorMessage } from "./debugValues";
 import {
-    getAccessToken,
-    getRefreshToken,
     saveAccessToken,
     saveRefreshToken,
     wipeLocalKeys,
@@ -63,16 +61,10 @@ export const handleLogin = async (username: string, password: string) => {
             return;
         }
 
-        //////////////////////////////
-        // TODO: store Account into Context or similar
-        //////////////////////////////
+        // potentially store account and other information
+        // to be done later when it is clear what is needed
 
         if (DEBUG) {
-            // Seems to not show more than 3 alerts.
-            // If more are called, the oldest one is discarded.
-            
-            // showAlert("refreshToken", await getRefreshToken());
-            // showAlert("accessToken", await getAccessToken())
             showAlert("out from Login", JSON.stringify(response));
             showAlert(
                 "Erfolgreicher Login",

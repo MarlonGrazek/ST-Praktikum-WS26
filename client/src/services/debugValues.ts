@@ -17,6 +17,9 @@ export function debugLoginResponse(): LoginResponse {
     return debugResponse;
 }
 
+/**
+ * @returns WebErrorMessage for debugging purposes
+ */
 export function debugWebErrorMessage(): WebErrorMessage {
     const debugErrorMessage: WebErrorMessage = {
         status: 403,

@@ -73,7 +73,7 @@ export async function postLogin(
             return webError;
         }
     } catch (error) {
-        // custon error handling
+        // custom error handling
         // either due to networking problems (fetch failed)
         // or because some response wasn't in JSON format
         const customError: WebErrorMessage = {
