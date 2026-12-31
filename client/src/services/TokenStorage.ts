@@ -76,7 +76,7 @@ export async function wipeLocalKeys(): Promise<void> {
     // currently no good error handling
     // ok for now until the CryptoSDK methods are used
     const savedTokenKeys: string[] = [accessTokenKeyName, refreshTokenKeyName];
-    for (let tokenKey in savedTokenKeys) {
+    for (let tokenKey of savedTokenKeys) {
         try {
             deleteToken(tokenKey);
         } catch (error) {
