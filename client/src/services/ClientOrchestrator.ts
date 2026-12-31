@@ -5,7 +5,7 @@
 import { router } from "expo-router"
 import { Alert, Platform } from "react-native";
 
-import { postLogin } from "./WebRequests";
+import { postLogin, postLogout } from "./WebRequests";
 import { LoginResponse, WebErrorMessage } from "./types";
 import { debugLoginResponse, debugWebErrorMessage } from "./debugValues";
 import {
@@ -57,7 +57,7 @@ export const handleLogin = async (username: string, password: string) => {
                 message: "The security tokens could not be stored.",
                 details: null
             }
-            failLogin(failedTokenSave);
+            await failLogin(failedTokenSave);
             return;
         }
 
@@ -78,14 +78,31 @@ export const handleLogin = async (username: string, password: string) => {
         })
     } else {
         // case: response is unsuccessful WebErrorMessage
-        failLogin(response);
+        await failLogin(response);
+    }
+}
+
+/**
+ * Calls Logout-Web-Request if BLOCK_WEB_REQUESTS is false.
+ * 
+ * Displays error messages (if any) if in Debug mode.
+ */
+async function doPostLogout(): Promise<void> {
+    if (!BLOCK_WEB_REQUESTS) {
+        const logoutResult: string | WebErrorMessage = await postLogout();
+        if (DEBUG && typeof logoutResult !== "string") {
+            // debug mode and case: WebErrorMessage was returned
+            // no display of error to user as the user cannot do something about the error
+            showAlert("Error " + logoutResult.status, logoutResult.message);
+        }
     }
 }
 
 /**
  * This function is only to be called from the Login Screen and no other screen.
  */
-function failLogin(response: WebErrorMessage): void {
+async function failLogin(response: WebErrorMessage): Promise<void> {
+    await doPostLogout();
     wipeLocalKeys();
 
     //////////////////////////////
@@ -95,7 +112,8 @@ function failLogin(response: WebErrorMessage): void {
     showAlert("Error " + response.status, response.message);
 }
 
-export const handleLogout = () => {
+export const handleLogout = async () => {
+    await doPostLogout();
     wipeLocalKeys();
     router.replace("/");
 }

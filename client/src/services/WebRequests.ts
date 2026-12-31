@@ -2,6 +2,7 @@
     Functions for handling web requests
 */
 
+import { getAccessToken } from "./TokenStorage";
 import {
     LoginResponse,
     WebErrorMessage,
@@ -11,10 +12,56 @@ import {
  * Something outside of your control went wrong.
  * Please try again later or contact the developers.
  */
-const GENERIC_ERROR: string = "Something outside of your control went wrong. Please try again later or contact the developers.";
+const GENERIC_ERROR_MESSAGE: string = "Something outside of your control went wrong. Please try again later or contact the developers.";
+const GENERIC_ERROR: WebErrorMessage = {
+    status: 999,
+    message: GENERIC_ERROR_MESSAGE,
+    details: null,
+}
 
 // this will change regularly with the test servers
 const GLOBAL_HOST = "https://demands-registration-can-offer.trycloudflare.com/api/v1";
+
+/**
+ * Generates the http-Header for the logout request (and potentially more)
+ */
+async function logoutHeader() {
+    const accessToken: string = await getAccessToken();
+    const auth: string = "Bearer " + accessToken;
+    const header = {
+        accept: "*/*",
+        Authorization: auth,
+    };
+    return header;
+}
+
+/**
+ * Generates a WebErrorMessage from a response.
+ * 
+ * This relies on the assumption, that the http error message actually has
+ * the fields "message" and "details".
+ * 
+ * Returns error code 999 and the generic error text if the response is
+ * not an agreed or standard error-code.
+ */
+async function getWebError(response: Response): Promise<WebErrorMessage> {
+    try {
+        const status: number = response.status;
+        const responseJSON = await JSON.parse(await response.text());
+        // ^ this line could fail if the response body is html or similar
+        const message: string = responseJSON.message;
+        const details: any = responseJSON.details;
+
+        const webError: WebErrorMessage = {
+            status: status,
+            message: message,
+            details: details,
+        };
+        return webError;
+    } catch (error) {
+        return GENERIC_ERROR;
+    }
+}
 
 /**
  * Tries to log the user in.
@@ -52,35 +99,39 @@ export async function postLogin(
             return responseData;
         } else {
             // Error Handling
-
-            //////////
-            // this relies on the assumption, that the http error message actually has
-            // the fields "message" and "details"
-            //////////
-
-            const status: number = response.status;
-            const responseJSON = JSON.parse(responseText)
-            // ^ This line in particular could fail,
-            // especially if the response body is html or similar
-            const message: string = responseJSON.message;
-            const details: any = responseJSON.details;
-
-            const webError: WebErrorMessage = {
-                status: status,
-                message: message,
-                details: details,
-            }
-            return webError;
+            return getWebError(response);
         }
     } catch (error) {
         // custom error handling
         // either due to networking problems (fetch failed)
         // or because some response wasn't in JSON format
-        const customError: WebErrorMessage = {
-            status: 999,
-            message: GENERIC_ERROR,
-            details: null,
+        return GENERIC_ERROR;
+    }
+}
+
+/**
+ * Tries to log the user out.
+ * 
+ * @returns string "OK" - a successful response
+ * @returns WebErrorMessage - an unsuccessful response or other error
+ */
+export async function postLogout(): Promise<string | WebErrorMessage> {
+    const logoutPath = "/auth/logout";
+
+    try {
+        const response = await fetch(
+            GLOBAL_HOST + logoutPath, {
+                method: "POST",
+                headers: await logoutHeader(),
+            }
+        );
+
+        if (response.ok) {
+            return "OK";
+        } else {
+            return getWebError(response);
         }
-        return customError;
+    } catch (error) {
+        return GENERIC_ERROR;
     }
 }
