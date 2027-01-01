@@ -3,39 +3,25 @@
 */
 
 import {
-    Alert,
-    Platform,
     ScrollView,
     Text,
     TouchableOpacity,
     View
 } from "react-native";
-import { colors, globalStyles } from '@/styles/global';
-import { router, useLocalSearchParams } from "expo-router";
+import { globalStyles } from '@/styles/global';
+import { useLocalSearchParams } from "expo-router";
 import ChatTile from "@/components/chatTile";
-
-export function showAlert(message: string) {
-    if (Platform.OS === 'web') {
-        window.alert(message);
-    } else {
-        Alert.alert(message);
-    }
-}
+import { handleLogout } from "@/services/ClientOrchestrator"
 
 const Home = () => {
     const { username } = useLocalSearchParams<{ username: string }>();
-
-    const handleLogOut = () => {
-        showAlert("Erfolgreich ausgeloggt!");
-        router.replace("/");
-    }
 
     return (
         <View style={globalStyles.container}>
             <Text style={globalStyles.pageTitle}>
                 Chatübersicht für {username}
             </Text>
-            <TouchableOpacity style={globalStyles.button} onPress={handleLogOut}>
+            <TouchableOpacity style={globalStyles.button} onPress={handleLogout}>
                 <Text style={globalStyles.buttonText}>Ausloggen (zurück zu Login)</Text>
             </TouchableOpacity>
             <ScrollView style={{
